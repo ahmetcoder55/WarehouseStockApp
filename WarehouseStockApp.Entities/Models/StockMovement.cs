@@ -1,6 +1,8 @@
+using WarehouseStockApp.Entities.Models.Abstract;
+
 namespace WarehouseStockApp.Entities.Models
 {
-    public class StockMovement
+    public class StockMovement:IEntity
 {
     public int Id { get; set; }
     public int ProductId { get; set; }

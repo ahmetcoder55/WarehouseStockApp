@@ -1,6 +1,8 @@
+using WarehouseStockApp.Entities.Models.Abstract;
+
 namespace WarehouseStockApp.Entities.Models
 {
-    public class Product
+    public class Product:IEntity
 {
     public int Id { get; set; }
     public string Sku { get; set; } = string.Empty;
