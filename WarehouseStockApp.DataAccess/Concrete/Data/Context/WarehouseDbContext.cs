@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WarehouseStockApp.Entities.Models;
 
-namespace WarehouseStockApp.DataAccess.Context;
+namespace WarehouseStockApp.DataAccess.Data.Context;
 
 public class WarehouseDbContext : DbContext
 {

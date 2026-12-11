@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WarehouseStockApp.DataAccess.Abstract.Repositories;
-using WarehouseStockApp.DataAccess.Context;
+using WarehouseStockApp.DataAccess.Data.Context;
 using WarehouseStockApp.Entities.Models;
 
 namespace WarehouseStockApp.DataAccess.Concrete.Repositories
