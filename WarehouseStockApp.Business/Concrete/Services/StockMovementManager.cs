@@ -4,7 +4,7 @@ using WarehouseStockApp.DataAccess.Abstract.UnitOfWorks;
 using WarehouseStockApp.Entities.Models;
 using WarehouseStockApp.Entities.Results;
 
-namespace WarehouseStockApp.Business.Concrete.Services;
+namespace WarehouseStockApp.Business.Services;
 
 public class StockMovementManager : IStockMovementService
 {
@@ -45,6 +45,25 @@ public class StockMovementManager : IStockMovementService
         return Result.Ok($"{actionText} tamamlandı. Güncel stok ({product.Name}): {product.StockQuantity}");
     }
 
+    public async Task<IDataResult<StockMovementDto>> GetByIdAsync(int id)
+    {
+        StockMovement? movement = await _unitOfWork.StockMovements.GetByIdAsync(id);
+        if (movement is null)
+            return DataResult<StockMovementDto>.Fail($"ID={id} olan stok hareketi bulunamadı.");
+
+        StockMovementDto dto = new StockMovementDto
+        {
+            Id = movement.Id,
+            ProductId = movement.ProductId,
+            MovementType = movement.MovementType,
+            Quantity = movement.Quantity,
+            Note = movement.Note,
+            CreatedAt = movement.CreatedAt
+        };
+
+        return DataResult<StockMovementDto>.Ok(dto);
+    }
+
     public async Task<IDataResult<List<StockMovementDto>>> GetByProductIdAsync(int productId)
     {
         List<StockMovement> list = await _unitOfWork.StockMovements.GetByProductIdAsync(productId);
@@ -64,5 +83,20 @@ public class StockMovementManager : IStockMovementService
         }
 
         return DataResult<List<StockMovementDto>>.Ok(dtoList);
+    }
+
+    public async Task<IResult> DeleteAsync(int id)
+    {
+        if (id <= 0)
+            return Result.Fail("Geçersiz hareket ID.");
+
+        StockMovement? movement = await _unitOfWork.StockMovements.GetByIdAsync(id);
+        if (movement is null)
+            return Result.Fail($"ID={id} olan stok hareketi bulunamadı.");
+
+        _unitOfWork.StockMovements.Delete(movement);
+        await _unitOfWork.SaveChangesAsync();
+
+        return Result.Ok($"Stok hareketi (ID={id}) silindi.");
     }
 }

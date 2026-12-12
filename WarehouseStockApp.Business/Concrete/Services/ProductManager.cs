@@ -4,7 +4,7 @@ using WarehouseStockApp.DataAccess.Abstract.UnitOfWorks;
 using WarehouseStockApp.Entities.Models;
 using WarehouseStockApp.Entities.Results;
 
-namespace WarehouseStockApp.Business.Concrete.Services;
+namespace WarehouseStockApp.Business.Services;
 
 public class ProductManager : IProductService
 {
@@ -67,6 +67,53 @@ public class ProductManager : IProductService
         };
 
         return DataResult<ProductDto>.Ok(resultDto, $"'{product.Name}' depoya eklendi.");
+    }
+
+    public async Task<IResult> UpdateAsync(UpdateProductDto dto)
+    {
+        string sku = dto.Sku.Trim().ToUpperInvariant();
+        string name = dto.Name.Trim();
+
+        if (dto.Id <= 0)
+            return Result.Fail("Geçersiz ürün ID.");
+
+        if (string.IsNullOrWhiteSpace(sku) || string.IsNullOrWhiteSpace(name))
+            return Result.Fail("SKU ve ürün adı boş olamaz.");
+
+        if (dto.MinimumStockLevel < 0)
+            return Result.Fail("Kritik stok değeri negatif olamaz.");
+
+        Product? product = await _unitOfWork.Products.GetByIdAsync(dto.Id);
+        if (product is null)
+            return Result.Fail($"ID={dto.Id} olan ürün bulunamadı.");
+
+        Product? duplicateSku = await _unitOfWork.Products.GetAsync(p => p.Sku == sku && p.Id != dto.Id);
+        if (duplicateSku is not null)
+            return Result.Fail($"'{sku}' SKU kodu başka bir üründe kullanılıyor.");
+
+        product.Sku = sku;
+        product.Name = name;
+        product.MinimumStockLevel = dto.MinimumStockLevel;
+
+        _unitOfWork.Products.Update(product);
+        await _unitOfWork.SaveChangesAsync();
+
+        return Result.Ok($"'{product.Name}' ürünü güncellendi.");
+    }
+
+    public async Task<IResult> DeleteAsync(int id)
+    {
+        if (id <= 0)
+            return Result.Fail("Geçersiz ürün ID.");
+
+        Product? product = await _unitOfWork.Products.GetByIdAsync(id);
+        if (product is null)
+            return Result.Fail($"ID={id} olan ürün bulunamadı.");
+
+        _unitOfWork.Products.Delete(product);
+        await _unitOfWork.SaveChangesAsync();
+
+        return Result.Ok($"'{product.Name}' (ID={id}) silindi.");
     }
 
     public async Task<IDataResult<List<ProductDto>>> GetAllAsync()
