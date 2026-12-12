@@ -19,7 +19,7 @@ namespace WarehouseStockApp.DataAccess.Concrete.UnitOfWorks
 
         public IProductDal Products => _productDal;
 
-        public IStockMovementDal StockMovement => _stockMovementDal;
+        public IStockMovementDal StockMovements => _stockMovementDal;
 
         public async ValueTask DisposeAsync()
         {

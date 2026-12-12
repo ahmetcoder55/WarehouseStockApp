@@ -6,7 +6,7 @@ namespace WarehouseStockApp.DataAccess.Abstract.UnitOfWorks
     {
         IProductDal Products {get;}
 
-        IStockMovementDal StockMovement {get;}
+        IStockMovementDal StockMovements {get;}
 
         Task<int> SaveChangesAsync();
     }
